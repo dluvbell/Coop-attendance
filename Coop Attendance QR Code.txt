@@ -1,0 +1,1 @@
+=IMAGE("https://quickchart.io/qr?text=" & ENCODEURL("https://script.google.com/macros/s/AKfycbxFbcvgsGXuBBxlyDMdGo5aIi2oj-K170_0K7M7_VNaFtZBqLy4CTeDTdaBj9oA6Sge/exec" & "?p=" & A2))
