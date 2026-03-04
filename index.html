@@ -23,6 +23,29 @@
         text-align: center;
       }
       h2 { color: #2c3e50; margin-bottom: 20px; }
+      
+      /* 역할 선택 탭 UI (추가됨) */
+      .role-tabs {
+        display: flex;
+        margin-bottom: 20px;
+        border-radius: 6px;
+        overflow: hidden;
+        border: 1px solid #3498db;
+      }
+      .role-btn {
+        flex: 1;
+        padding: 10px;
+        background: white;
+        color: #3498db;
+        border: none;
+        cursor: pointer;
+        font-weight: bold;
+      }
+      .role-btn.active {
+        background: #3498db;
+        color: white;
+      }
+
       input, select {
         width: 100%;
         padding: 12px;
@@ -46,8 +69,6 @@
       .btn-in { background-color: #27ae60; }
       .btn-out { background-color: #e74c3c; }
       
-      /* PIN 관련 스타일 제거됨 */
-      
       #message {
         margin-top: 15px;
         font-weight: bold;
@@ -60,15 +81,22 @@
     <div class="card">
       <h2>TDSB Co-op Attendance</h2>
       
+      <div class="role-tabs">
+        <button class="role-btn active" onclick="setRole('Student')" id="btnStudent">Student</button>
+        <button class="role-btn" onclick="setRole('Supervisor')" id="btnSupervisor">Supervisor</button>
+      </div>
+      
       <form id="attendanceForm" onsubmit="handleFormSubmit(this); return false;">
         <input type="hidden" name="placementId" id="placementId" value="<?= placementId ?>">
-        
-        <div id="placementDisplay" style="margin-bottom:15px; color:#7f8c8d; font-size:0.9em;">
-          Location ID: <?= placementId ? placementId : "Not Detected" ?>
+        <input type="hidden" name="role" id="roleInput" value="Student"> <div id="placementDisplay" style="margin-bottom:15px; color:#7f8c8d; font-size:0.9em;">
+          Location Name: <?= placementId ? placementId : "Not Detected" ?>
         </div>
 
-        <label for="studentId">Student ID</label>
-        <input type="number" name="studentId" id="studentId" placeholder="Enter your Student ID" required>
+        <label for="studentId">Student Name</label>
+        <input type="text" name="studentId" id="studentId" placeholder="Enter your Student Name" required>
+
+        <label id="pinLabel" for="pin">Student PIN</label>
+        <input type="number" name="pin" id="pin" placeholder="Enter PIN" required>
 
         <label for="type">Action</label>
         <select name="type" id="type">
@@ -83,6 +111,21 @@
     </div>
 
     <script>
+      // 역할 변경 로직 (추가됨)
+      function setRole(role) {
+        document.getElementById('roleInput').value = role;
+        document.getElementById('btnStudent').classList.remove('active');
+        document.getElementById('btnSupervisor').classList.remove('active');
+        
+        if (role === 'Student') {
+          document.getElementById('btnStudent').classList.add('active');
+          document.getElementById('pinLabel').innerText = "Student PIN";
+        } else {
+          document.getElementById('btnSupervisor').classList.add('active');
+          document.getElementById('pinLabel').innerText = "Supervisor PIN";
+        }
+      }
+
       // 폼 제출 핸들러
       function handleFormSubmit(formObject) {
         var btn = document.getElementById("submitBtn");
@@ -103,7 +146,9 @@
             if (response.success) {
               msg.style.color = "green";
               msg.innerHTML = response.message;
+              var currentRole = document.getElementById('roleInput').value; // 수정됨: 폼 초기화 전 역할 저장
               formObject.reset(); // 성공 시 폼 초기화
+              setRole(currentRole); // 수정됨: 폼 초기화 후 저장된 역할 탭 상태 유지
             } else {
               msg.style.color = "red";
               msg.innerHTML = response.message;
